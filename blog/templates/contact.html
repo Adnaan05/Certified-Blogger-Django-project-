@@ -1,0 +1,42 @@
+{% include 'includes/header.html' %}
+<style>
+    body{
+        background-color:  #212529; 
+        color : #f8f9fa;
+    }
+</style>
+<div class="container-fluid">
+        <div class="d-flex justify-content-center mt-5">
+            <div class="d-flex gap-3 flex-column">
+                <h3>Contact Form</h3>
+                {% for field in form %}
+                        {% if field.errors %}
+                            <div class = "col-12">
+                                <span class = "fw-bold">{{field.label_tag}}</span>
+                                {% for error in field.errors %}
+                                    <span class = "text-danger">{{error}}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                {% endfor %}            
+                <form method="post" class="row g-3">
+                    {% csrf_token %}
+                    <div class="col-md-6">
+                        <label for="name" class="form-label text-success">Name</label>
+                        <input type="text" class="form-control" id="name" name="name" style = "background-color:  #212529; color : #f8f9fa;" value="{{name}}">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="email" class="form-label text-success">Email</label>
+                        <input type="email" class="form-control" style = "background-color:  #212529; color : #f8f9fa;" id="email" name="email" value="{{email}}">
+                    </div>
+                    <div class="col-12">
+                        <label for="message" class="form-label text-success">Message</label>
+                        <textarea class="form-control" id="message" style = "background-color:  #212529; color : #f8f9fa;" name="message" rows="4">{{message}}</textarea>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-success text-white">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>      
+</div>

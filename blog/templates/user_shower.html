@@ -1,0 +1,122 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        .profile-pic {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+        }
+        #myDiv{
+            display : flex;
+            flex-direction : row;
+            justify-content : start;
+            gap : 4;
+            width : 100%;
+            position : relative;
+            top : 0;
+            right : 0;
+        }
+        hi{
+            display : flex;
+            flex-direction : column;
+        }
+    </style>
+</head>
+<body style = "background-color:  #212529; color : #f8f9fa;">
+    <!-- Navbar (optional) -->
+    {% include 'includes/header.html' %}
+
+    <div class="container mt-5">
+        <div class="text-center">
+            {% if profile_user and profile_user.profile and profile_user.profile.profile_pic and profile_user.profile.profile_pic.url %}
+                <img src="{{ profile_user.profile.profile_pic.url }}" alt="Profile Picture" class="rounded-circle profile-pic mb-3" style="border: 2px solid grey; border-radius: 50%; width: 300px; height: 300px; object-fit: cover;">
+            {% else %}
+                <img src="{% static 'blog/default_pic.png' %}" alt="Default Profile" class="rounded-circle profile-pic mb-3" style="border: 2px solid grey; border-radius: 50%; width: 150px; height: 150px; object-fit: cover;"> 
+            {% endif %}
+            <h2>{{ profile_user.username }}</h2>
+        </div>
+
+        <hr>
+
+        <h3 class="text-center m-4">Other Posts by {{profile_user.username}}</h3>
+        <div class="row">
+            {% for post in page_to_display %}
+            <div class="col-md-8 mx-auto mb-4">
+                
+                <div class="card shadow-sm">
+                    <div id = "myDiv" class = "rounded-top d-flex align-items-center p-2" style = "background-color:  #212529; color : #f8f9fa;">
+                        {% if profile_user and profile_user.profile and profile_user.profile.profile_pic and profile_user.profile.profile_pic.url %}
+                            <img src="{{ profile_user.profile.profile_pic.url }}" class="card-img-top" alt="{{ post.title }}" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 1px solid black; margin-right : 10px">
+                        {% else %}
+                            <img src="{% static 'blog/default_pic.png' %}" alt="Default Profile" class="rounded-circle profile-pic mb-3" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid black; object-fit: cover; margin-right : 10px"> 
+                        {% endif %}
+                        <div id = "hi">
+                            <h3 class = "card-title">{{post.user.username}}</h3>
+                        </div>
+                    </div>
+                    <div class="card-body" style = "background-color:  #2c3034; color : #f8f9fa; ">
+                        <h5 class="card-title">{{ post.title }}</h5>
+                        {% if post.image %}
+                            <img src="{{ post.image.url }}" class="card-img-top" style="border-radius : 2%; object-fit: cover;">
+                        {% endif %}
+                        <p class="card-text">{{ post.content|truncatechars:300 }}</p>
+                        <a href="{% url 'blog:detail' post.slug %}" class="btn btn-success btn-sm">Read More</a>
+                    </div>
+                    <div class="card-footer bg-dark text-white">
+                        Posted on {{ post.created|date:"M d, Y H:i" }}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+                <p class="text-center mt-4">User hasn't posted anything yet</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% if page_to_display.has_other_pages %}
+            <div class="col-12 my-3 d-flex justify-content-center">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination">
+                        {% if page_to_display.has_previous %}
+                            <li class="page-item alert-success">
+                            <a class="page-link text-white" href="?page=1" aria-label="First"  style = "background-color : #198754; border : 1px solid black">
+                                <span aria-hidden="true"  style = "background-color : #198754">&laquo; first</span>
+                            </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link text-white" href="?page={{page_to_display.previous_page_number}}" aria-label="Previous" style = "background-color : #198754; border : 1px solid black">
+                                    <span aria-hidden="true">previous</span>
+                                </a>
+                            </li>
+                        {% endif %}
+                        <li class="page-item"><span class="page-link text-white" style = "background-color : #198754; border : 1px solid black">Page {{page_to_display.number}} of {{page_to_display.paginator.num_pages}} </span></li>
+                        {% if page_to_display.has_next %}
+                            <li class="page-item">
+                                <a class="page-link text-white" href="?page={{page_to_display.next_page_number}}" aria-label="Next" style = "background-color : #198754; border : 1px solid black">
+                                    <span aria-hidden="true">next</span>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link text-white" href="?page={{page_to_display.paginator.num_pages}}" aria-label="Last" style = "background-color : #198754; border : 1px solid black">
+                                    <span aria-hidden="true">last &raquo;</span>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>         
+            </div>
+        {% endif %}
+
+    <!-- Bootstrap JS (for dropdowns etc., optional) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
